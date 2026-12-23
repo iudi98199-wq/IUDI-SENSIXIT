@@ -52,13 +52,13 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
-      - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+      - name: Build Compact APK
+        run: ./gradlew :app:assembleCompact --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: Iudi-Sensix-Ultra-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/compact/app-compact.apk
           if-no-files-found: error
           retention-days: 30
