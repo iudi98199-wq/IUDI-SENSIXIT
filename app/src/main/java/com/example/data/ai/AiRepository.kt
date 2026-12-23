@@ -2,10 +2,10 @@ package com.example.data.ai
 
 import android.content.Context
 import com.example.data.model.SensitivityProfile
-import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
 import com.google.firebase.FirebaseException
-import com.google.firebase.ai.GenerativeBackend
+import com.google.firebase.ai.FirebaseAI
+import com.google.firebase.ai.type.GenerativeBackend
 import kotlinx.coroutines.delay
 
 data class AiChatTurn(
@@ -165,7 +165,7 @@ class FirebaseAiRepository(context: Context) : AiRepository {
     private val localExamples = PlaceholderAiRepository()
 
     private val model by lazy {
-        Firebase.ai(backend = GenerativeBackend.googleAI())
+        FirebaseAI.getInstance(backend = GenerativeBackend.googleAI())
             .generativeModel("gemini-2.5-flash")
     }
 
