@@ -1,6 +1,11 @@
 package com.example.data.ai
 
+import android.content.Context
 import com.example.data.model.SensitivityProfile
+import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseException
+import com.google.firebase.ai.GenerativeBackend
 import kotlinx.coroutines.delay
 
 data class AiChatTurn(
@@ -13,14 +18,7 @@ data class AiResponse(
     val isPlaceholder: Boolean = true
 )
 
-/**
- * Single AI integration boundary for IUDI SENSIX ULTRA AI 2.0.
- *
- * Firebase setup was declined during project creation, so the app uses
- * [PlaceholderAiRepository] returning clearly labeled example responses.
- * When Firebase AI Logic is enabled later, replace the binding with a
- * Firebase.ai implementation without changing any UI or ViewModel code.
- */
+/** Single AI integration boundary for chat, sensitivity explanations, and HUD advice. */
 interface AiRepository {
     val isLiveAiConnected: Boolean
     suspend fun chat(
@@ -158,5 +156,99 @@ class PlaceholderAiRepository : AiRepository {
                 "• Reduza a transparência de botões secundários após decorar as posições.",
             isPlaceholder = true
         )
+    }
+}
+
+class FirebaseAiRepository(context: Context) : AiRepository {
+    private val isFirebaseConfigured = FirebaseApp.getApps(context).isNotEmpty()
+    override val isLiveAiConnected: Boolean = isFirebaseConfigured
+    private val localExamples = PlaceholderAiRepository()
+
+    private val model by lazy {
+        Firebase.ai(backend = GenerativeBackend.googleAI())
+            .generativeModel("gemini-2.5-flash")
+    }
+
+    override suspend fun chat(
+        userMessage: String,
+        history: List<AiChatTurn>
+    ): AiResponse {
+        if (!isFirebaseConfigured) {
+            return AiResponse(
+                "Para responder com Gemini, configure um app Firebase para Android, adicione " +
+                    "app/google-services.json e ative Firebase AI Logic. Consulte FIREBASE_AI_SETUP.md.",
+                isPlaceholder = true
+            )
+        }
+
+        val transcript = history.takeLast(12).joinToString("\n") { turn ->
+            val role = if (turn.role == "user") "Usuário" else "Assistente"
+            "$role: ${turn.content}"
+        }
+        val prompt = buildString {
+            appendLine(
+                "Você é a IA IUDI ULTRA, um assistente útil, honesto e claro. " +
+                    "Responda no idioma usado pelo usuário, explique assuntos variados e " +
+                    "admita quando não souber. Não prometa que consegue responder literalmente tudo."
+            )
+            if (transcript.isNotBlank()) {
+                appendLine("Histórico recente da conversa:")
+                appendLine(transcript)
+            }
+            appendLine("Usuário: $userMessage")
+            append("Assistente:")
+        }
+        return generate(prompt)
+    }
+
+    override suspend fun explainSensiRecommendation(
+        deviceType: String,
+        refreshRateHz: Int,
+        playStyle: String,
+        dpi: Int,
+        profile: SensitivityProfile
+    ): AiResponse {
+        if (!isFirebaseConfigured) {
+            return localExamples.explainSensiRecommendation(
+                deviceType, refreshRateHz, playStyle, dpi, profile
+            )
+        }
+        return generate(
+            "Explique em português, de forma prática e sem prometer desempenho competitivo, " +
+                "esta sugestão de sensibilidade para Free Fire. Aparelho: $deviceType; " +
+                "taxa: ${refreshRateHz}Hz; estilo: $playStyle; DPI de referência: $dpi; " +
+                "Geral: ${profile.general}; Red Dot: ${profile.redDot}; 2x: ${profile.scope2x}; " +
+                "4x: ${profile.scope4x}; AWM: ${profile.awmScope}; botão: ${profile.fireButtonSize}%."
+        )
+    }
+
+    override suspend fun suggestHudAdvice(
+        fingers: Int,
+        fireButtonSize: Int,
+        style: String
+    ): AiResponse {
+        if (!isFirebaseConfigured) {
+            return localExamples.suggestHudAdvice(fingers, fireButtonSize, style)
+        }
+        return generate(
+            "Dê orientações curtas e práticas, em português, para um HUD de Free Fire com " +
+                "$fingers dedos, botão de tiro em $fireButtonSize% e estilo $style. " +
+                "Não alegue que existe uma configuração universalmente melhor."
+        )
+    }
+
+    private suspend fun generate(prompt: String): AiResponse {
+        return try {
+            val text = model.generateContent(prompt).text
+                ?.takeIf(String::isNotBlank)
+                ?: "O Gemini não retornou texto nesta resposta. Tente novamente."
+            AiResponse(text = text, isPlaceholder = false)
+        } catch (error: FirebaseException) {
+            AiResponse(
+                text = "Não foi possível obter uma resposta do Gemini: " +
+                    (error.message ?: "verifique a conexão e a configuração do Firebase AI Logic."),
+                isPlaceholder = true
+            )
+        }
     }
 }

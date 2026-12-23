@@ -102,7 +102,7 @@ fun AiChatScreen(
     )
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Notice banner (Required when Firebase setup was declined)
+        // Explain why Gemini is unavailable until the app's Firebase config is added.
         if (!isLiveAiConnected) {
             Surface(
                 modifier = Modifier
@@ -119,7 +119,7 @@ fun AiChatScreen(
                     Icon(Icons.Filled.Info, contentDescription = null, tint = NeonAmber, modifier = Modifier.size(20.dp))
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        text = "Modo demonstração local: a IA ao vivo com Gemini requer Firebase AI Logic ativado neste projeto (requer internet). As respostas abaixo são exemplos.",
+                        text = "Gemini não configurado. Adicione o google-services.json e ative Firebase AI Logic para habilitar respostas ao vivo; sem isso, a conversa informa que falta configurar o serviço.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White
                     )
@@ -149,7 +149,11 @@ fun AiChatScreen(
                 Column {
                     Text("IA IUDI ULTRA", style = MaterialTheme.typography.titleMedium, color = Color.White)
                     Text(
-                        text = if (isLiveAiConnected) "Conectada ao Gemini" else "Histórico salvo localmente",
+                        text = if (isLiveAiConnected) {
+                            "Gemini • mensagens processadas pelo Google"
+                        } else {
+                            "Gemini aguardando configuração"
+                        },
                         style = MaterialTheme.typography.labelSmall,
                         color = TextSecondary
                     )

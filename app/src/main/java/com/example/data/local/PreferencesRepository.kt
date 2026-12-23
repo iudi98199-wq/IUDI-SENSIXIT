@@ -22,6 +22,7 @@ class PreferencesRepository(private val context: Context) {
         val GLOW = floatPreferencesKey("glow_intensity")
         val ANIMATIONS = booleanPreferencesKey("animations_enabled")
         val COMPACT = booleanPreferencesKey("compact_ui")
+        val CLAY_GRAPHICS = booleanPreferencesKey("clay_graphics_enabled")
         val TUTORIAL_SEEN = booleanPreferencesKey("tutorial_seen")
     }
 
@@ -32,6 +33,7 @@ class PreferencesRepository(private val context: Context) {
             glowIntensity = prefs[Keys.GLOW] ?: 0.75f,
             animationsEnabled = prefs[Keys.ANIMATIONS] ?: true,
             compactUi = prefs[Keys.COMPACT] ?: false,
+            clayGraphicsEnabled = prefs[Keys.CLAY_GRAPHICS] ?: false,
             tutorialSeen = prefs[Keys.TUTORIAL_SEEN] ?: false
         )
     }
@@ -54,6 +56,10 @@ class PreferencesRepository(private val context: Context) {
 
     suspend fun setCompactUi(enabled: Boolean) {
         context.dataStore.edit { it[Keys.COMPACT] = enabled }
+    }
+
+    suspend fun setClayGraphicsEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.CLAY_GRAPHICS] = enabled }
     }
 
     suspend fun setTutorialSeen(seen: Boolean) {

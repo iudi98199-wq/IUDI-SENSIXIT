@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,6 +52,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -403,7 +406,8 @@ fun UltraCustomizeScreen(
     onSelectPalette: (NeonPalette) -> Unit,
     onGlowChange: (Float) -> Unit,
     onAnimationsToggle: (Boolean) -> Unit,
-    onCompactToggle: (Boolean) -> Unit
+    onCompactToggle: (Boolean) -> Unit,
+    onClayGraphicsToggle: (Boolean) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -491,5 +495,83 @@ fun UltraCustomizeScreen(
                 }
             }
         }
+        item {
+            NeonCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Gráfico de massinha", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(
+                            "Prévia blocada dentro do app; não modifica o Free Fire.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary
+                        )
+                    }
+                    Switch(
+                        checked = preferences.clayGraphicsEnabled,
+                        onCheckedChange = onClayGraphicsToggle,
+                        modifier = Modifier.testTag("clay_graphics_toggle"),
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary
+                        )
+                    )
+                }
+            }
+        }
+        if (preferences.clayGraphicsEnabled) {
+            item {
+                NeonCard {
+                    Text("Prévia de massinha", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Spacer(Modifier.height(10.dp))
+                    ClayGraphicsPreview(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(170.dp)
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Para deixar o jogo mais leve: abra Configurações > Gráficos no Free Fire e escolha " +
+                            "Suave ou a menor qualidade disponível. Se existirem no seu aparelho, desligue " +
+                            "sombras e alta resolução. Os nomes das opções variam por versão.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TextSecondary
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClayGraphicsPreview(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.clip(RoundedCornerShape(16.dp))) {
+        val w = size.width
+        val h = size.height
+        fun block(color: Color, x: Float, y: Float, width: Float, height: Float) {
+            drawRect(color, Offset(w * x, h * y), Size(w * width, h * height))
+        }
+
+        block(Color(0xFF72C8F5), 0f, 0f, 1f, 0.67f)
+        block(Color(0xFFF8F3DE), 0.12f, 0.18f, 0.18f, 0.08f)
+        block(Color(0xFFF8F3DE), 0.18f, 0.12f, 0.12f, 0.08f)
+        block(Color(0xFFF8F3DE), 0.69f, 0.25f, 0.2f, 0.08f)
+        block(Color(0xFFF8F3DE), 0.75f, 0.19f, 0.11f, 0.08f)
+        block(Color(0xFF56A85C), 0f, 0.67f, 1f, 0.33f)
+        block(Color(0xFF9A683D), 0f, 0.84f, 1f, 0.16f)
+        block(Color(0xFF3B8E4B), 0.12f, 0.52f, 0.16f, 0.15f)
+        block(Color(0xFF6D482C), 0.17f, 0.67f, 0.06f, 0.2f)
+        block(Color(0xFF4A9D54), 0.74f, 0.48f, 0.18f, 0.19f)
+        block(Color(0xFF6D482C), 0.80f, 0.67f, 0.07f, 0.18f)
+        block(Color(0xFF70452E), 0.45f, 0.34f, 0.12f, 0.06f)
+        block(Color(0xFFE6B779), 0.46f, 0.40f, 0.10f, 0.14f)
+        block(Color(0xFF28233C), 0.48f, 0.46f, 0.02f, 0.025f)
+        block(Color(0xFF28233C), 0.53f, 0.46f, 0.02f, 0.025f)
+        block(Color(0xFF4D7CE0), 0.45f, 0.54f, 0.12f, 0.17f)
+        block(Color(0xFF303A65), 0.45f, 0.71f, 0.05f, 0.14f)
+        block(Color(0xFF303A65), 0.52f, 0.71f, 0.05f, 0.14f)
     }
 }

@@ -457,7 +457,8 @@ fun IudiSensixApp(viewModel: MainViewModel) {
                                     onSelectPalette = viewModel::setPalette,
                                     onGlowChange = viewModel::setGlowIntensity,
                                     onAnimationsToggle = viewModel::setAnimationsEnabled,
-                                    onCompactToggle = viewModel::setCompactUi
+                                    onCompactToggle = viewModel::setCompactUi,
+                                    onClayGraphicsToggle = viewModel::setClayGraphicsEnabled
                                 )
                                 Routes.FAVORITES -> FavoritesScreen(
                                     profiles = profiles,

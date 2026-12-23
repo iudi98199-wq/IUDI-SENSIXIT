@@ -23,6 +23,7 @@ data class AppPreferences(
     val glowIntensity: Float = 0.75f,
     val animationsEnabled: Boolean = true,
     val compactUi: Boolean = false,
+    val clayGraphicsEnabled: Boolean = false,
     val tutorialSeen: Boolean = false
 )
 

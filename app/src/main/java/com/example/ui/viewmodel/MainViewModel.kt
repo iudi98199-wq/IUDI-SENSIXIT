@@ -9,7 +9,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.ai.AiChatTurn
 import com.example.data.ai.AiRepository
-import com.example.data.ai.PlaceholderAiRepository
+import com.example.data.ai.FirebaseAiRepository
 import com.example.data.local.AchievementEntity
 import com.example.data.local.ChatMessageEntity
 import com.example.data.local.ChatSessionEntity
@@ -45,8 +45,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val repository = SensixRepository(db.sensixDao())
     val preferencesRepository = PreferencesRepository(context)
 
-    // Single AI interface (currently placeholder since Firebase setup was declined)
-    val aiRepository: AiRepository = PlaceholderAiRepository()
+    val aiRepository: AiRepository = FirebaseAiRepository(context)
 
     val preferences: StateFlow<AppPreferences> = preferencesRepository.preferences
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AppPreferences())
@@ -163,6 +162,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setCompactUi(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setCompactUi(enabled) }
+    }
+
+    fun setClayGraphicsEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setClayGraphicsEnabled(enabled) }
     }
 
     fun markTutorialSeen() {
